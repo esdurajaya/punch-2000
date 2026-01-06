@@ -1,0 +1,8 @@
+{
+  "name": "HP Boxing Game",
+  "short_name": "Boxing",
+  "display": "standalone",
+  "start_url": "./",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}

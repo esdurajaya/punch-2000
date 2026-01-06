@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HP Boxing Game</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+<style>
+html,body{margin:0;background:#0d0d0d;overflow:hidden;touch-action:manipulation;font-family:Arial}
+</style>
+</head>
+<body>
+<script>
+/* FINAL VERSION – see chat for full explanation */
+const config={type:Phaser.AUTO,width:window.innerWidth,height:window.innerHeight,
+backgroundColor:'#141414',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
+scene:{preload,create}};
+let enemyHP=100,playerHP=100,stamina=100,round=1,roundTime=30;
+let enemy,isBlocking=false,isDodging=false,lastPunch=null,combo=1,bruises=[];
+new Phaser.Game(config);
+function preload(){this.load.image('enemy','assets/enemy.jpg');}
+function create(){
+const w=this.scale.width,h=this.scale.height;
+enemy=this.add.image(w/2,h*0.32,'enemy').setDisplaySize(w*0.55,w*0.55);
+for(let i=0;i<3;i++)bruises.push(this.add.circle(enemy.x,enemy.y,w*0.06,0x5522aa).setAlpha(0));
+this.enemyText=this.add.text(20,20,'Musuh: 100',{color:'#f66'});
+this.playerText=this.add.text(20,45,'Kamu: 100',{color:'#6f6'});
+this.stText=this.add.text(20,70,'Stamina: 100',{color:'#6cf'});
+this.roundText=this.add.text(w-20,20,'Round 1',{color:'#fff'}).setOrigin(1,0);
+this.timerText=this.add.text(w/2,20,'30',{color:'#ff0'}).setOrigin(0.5);
+btn(this,w*0.2,h*0.87,'👊 KIRI',()=>hit(8,'L'));
+btn(this,w*0.5,h*0.87,'👊 KANAN',()=>hit(10,'R'));
+btn(this,w*0.8,h*0.87,'🛡️ BLOCK',block);
+this.time.addEvent({delay:1000,loop:true,callback:()=>{
+roundTime--;this.timerText.setText(roundTime);
+if(roundTime<=0)nextRound(this);}});
+this.time.addEvent({delay:1400,loop:true,callback:()=>{
+if(enemyHP<=0||playerHP<=0)return;
+if(isBlocking)return;
+playerHP=Math.max(0,playerHP-10);
+this.playerText.setText('Kamu: '+playerHP);}});
+}
+function btn(s,x,y,t,c){s.add.text(x,y,t,{backgroundColor:'#333',padding:12,color:'#fff'}).setOrigin(0.5).setInteractive().on('pointerdown',c);}
+function hit(b,s){if(stamina<=0||enemyHP<=0)return;stamina-=18;
+combo=(lastPunch&&lastPunch!==s)?combo+1:1;lastPunch=s;
+enemyHP=Math.max(0,enemyHP-(b*combo));updateBruise();
+}
+function block(){isBlocking=true;stamina=Math.min(100,stamina+10);setTimeout(()=>isBlocking=false,400);}
+function updateBruise(){if(enemyHP<70)bruises[0].setAlpha(0.4);
+if(enemyHP<40)bruises[1].setAlpha(0.6);if(enemyHP<20)bruises[2].setAlpha(0.8);}
+function nextRound(sc){round++;roundTime=30;stamina=100;
+sc.roundText.setText('Round '+round);sc.timerText.setText('30');}
+</script>
+</body>
+</html>
